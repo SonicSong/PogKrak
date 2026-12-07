@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PogKrak.Views.AnalizaPowietrzaView">
+
+    <VerticalStackLayout Spacing="10" Margin="0,10,0,0">
+
+        <Label Text="Co to znaczy dla mieszkańca?"
+               FontSize="18"
+               FontAttributes="Bold" />
+
+        <!-- KARTA PM10 -->
+        <Border x:Name="Pm10Card" StrokeShape="RoundRectangle 10" Padding="12" BackgroundColor="#2E7D32">
+            <VerticalStackLayout Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="PM10 (pył zawieszony)" TextColor="White" FontAttributes="Bold" FontSize="15" />
+                    <Label x:Name="Pm10Status" Grid.Column="1" Text="DOBRY" TextColor="White" FontAttributes="Bold" />
+                </Grid>
+                <Label x:Name="Pm10Wartosc" Text="0.0 µg/m³" TextColor="White" FontSize="20" FontAttributes="Bold" />
+                <Label x:Name="Pm10Prog" Text="Norma dobowa: 50 µg/m³" TextColor="#E8F5E9" FontSize="12" />
+                <Label x:Name="Pm10Rada" Text="" TextColor="White" FontSize="13" Margin="0,2,0,0" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- KARTA PM2.5 -->
+        <Border x:Name="Pm25Card" StrokeShape="RoundRectangle 10" Padding="12" BackgroundColor="#2E7D32">
+            <VerticalStackLayout Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="PM2.5 (pył drobny)" TextColor="White" FontAttributes="Bold" FontSize="15" />
+                    <Label x:Name="Pm25Status" Grid.Column="1" Text="DOBRY" TextColor="White" FontAttributes="Bold" />
+                </Grid>
+                <Label x:Name="Pm25Wartosc" Text="0.0 µg/m³" TextColor="White" FontSize="20" FontAttributes="Bold" />
+                <Label x:Name="Pm25Prog" Text="Zalecenie WHO: 15 µg/m³" TextColor="#E8F5E9" FontSize="12" />
+                <Label x:Name="Pm25Rada" Text="" TextColor="White" FontSize="13" Margin="0,2,0,0" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- KARTA UV -->
+        <Border x:Name="UvCard" StrokeShape="RoundRectangle 10" Padding="12" BackgroundColor="#2E7D32">
+            <VerticalStackLayout Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Indeks UV" TextColor="White" FontAttributes="Bold" FontSize="15" />
+                    <Label x:Name="UvStatus" Grid.Column="1" Text="NISKI" TextColor="White" FontAttributes="Bold" />
+                </Grid>
+                <Label x:Name="UvWartosc" Text="0.0" TextColor="White" FontSize="20" FontAttributes="Bold" />
+                <Label x:Name="UvProg" Text="Skala WHO" TextColor="#E8F5E9" FontSize="12" />
+                <Label x:Name="UvRada" Text="" TextColor="White" FontSize="13" Margin="0,2,0,0" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- ŹRÓDŁO PROGÓW -->
+        <Label Text="Źródło progów: GIOŚ / dyrektywa UE (PM10: 50 µg/m³) oraz wytyczne WHO (PM2.5: 15 µg/m³, UV)."
+               FontSize="11"
+               TextColor="Gray" />
+
+    </VerticalStackLayout>
+</ContentView>
