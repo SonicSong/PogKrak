@@ -7,7 +7,7 @@
     Title="PogKrak">
 
     <ShellContent
-        Title="Home"
+        Title="Pogoda i powietrze"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
 
