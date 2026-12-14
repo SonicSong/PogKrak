@@ -1,23 +1,27 @@
-﻿namespace PogKrak;
+using PogKrak.ViewModels;
+
+namespace PogKrak;
 
 public partial class MainPage : ContentPage
 {
-    int count = 0;
+    private readonly GlownaViewModel _viewModel;
+    private bool _pobranoPrzyStarcie;
 
-    public MainPage()
+    public MainPage(GlownaViewModel viewModel)
     {
         InitializeComponent();
+        _viewModel = viewModel;
+        BindingContext = viewModel;
     }
 
-    private void OnCounterClicked(object? sender, EventArgs e)
+    protected override async void OnAppearing()
     {
-        count++;
+        base.OnAppearing();
 
-        if (count == 1)
-            CounterBtn.Text = $"Clicked {count} time";
-        else
-            CounterBtn.Text = $"Clicked {count} times";
+        if (_pobranoPrzyStarcie)
+            return;
 
-        SemanticScreenReader.Announce(CounterBtn.Text);
+        _pobranoPrzyStarcie = true;
+        await _viewModel.OdswiezCommand.ExecuteAsync(null);
     }
 }
