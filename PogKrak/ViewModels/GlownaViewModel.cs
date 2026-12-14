@@ -147,7 +147,7 @@ public partial class GlownaViewModel : ObservableObject
 
         try
         {
-            var zadaniePowietrze = _powietrzeSerwis.PobierzAsync();
+            var zadaniePowietrze = _powietrzeSerwis.PobierzDlaObszaruAsync(ObszarKrakowa.CalyKrakow);
             var zadaniePogoda = _pogodaSerwis.PobierzAsync();
 
             await Task.WhenAll(zadaniePowietrze, zadaniePogoda);
@@ -156,11 +156,14 @@ public partial class GlownaViewModel : ObservableObject
             var pogoda = await zadaniePogoda;
 
             ZastosujDanePogody(pogoda);
-            ZastosujDanePowietrza(powietrze);
+            ZastosujDanePowietrza(powietrze.Srednia);
 
-            string? czasApi = pogoda?.Teraz?.Czas ?? powietrze?.Teraz?.Czas;
+            string? czasApi = pogoda?.Teraz?.Czas ?? powietrze.Srednia?.Czas;
             OstatniaAktualizacja = FormatujCzasAktualizacji(czasApi);
-            WyczyscBlad();
+            if (powietrze.Srednia is null)
+                UstawBlad(powietrze.Komunikat ?? "Brak dostępnych danych o jakości powietrza.");
+            else
+                WyczyscBlad();
         }
         catch (HttpRequestException ex)
         {
@@ -224,12 +227,12 @@ public partial class GlownaViewModel : ObservableObject
         }
     }
 
-    private void ZastosujDanePowietrza(OdpowiedzPowietrze? powietrze)
+    private void ZastosujDanePowietrza(PowietrzeTeraz? powietrze)
     {
-        Pm10 = powietrze?.Teraz?.Pm10;
-        Pm25 = powietrze?.Teraz?.Pm25;
-        IndeksEuropejski = powietrze?.Teraz?.Indeks;
-        IndeksUv = powietrze?.Teraz?.Uv;
+        Pm10 = powietrze?.Pm10;
+        Pm25 = powietrze?.Pm25;
+        IndeksEuropejski = powietrze?.Indeks;
+        IndeksUv = powietrze?.Uv;
 
         Pm10Tekst = Pm10.HasValue ? $"{Pm10.Value:N1}" : "—";
         Pm25Tekst = Pm25.HasValue ? $"{Pm25.Value:N1}" : "—";
