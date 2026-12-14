@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PogKrak.ViewModels"
+             x:Class="PogKrak.Views.MapaPage"
+             x:DataType="vm:GlownaViewModel"
+             Title="Mapa">
+
+    <Grid>
+        <Grid x:Name="MapaHost" />
+
+        <Border Margin="16"
+                Padding="16"
+                VerticalOptions="End"
+                BackgroundColor="{AppThemeBinding Light={StaticResource TloKarty}, Dark={StaticResource TloKartyCiemne}}"
+                Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}"
+                StrokeThickness="1">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Kraków · aktualne warunki"
+                       Style="{StaticResource NaglowekSekcji}" />
+                <Grid ColumnDefinitions="*,*"
+                      RowDefinitions="Auto,Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="6">
+                    <Label Text="{Binding IndeksTekst, StringFormat='Indeks EAQI: {0}'}"
+                           Style="{StaticResource EtykietaPomocnicza}" />
+                    <Label Grid.Column="1"
+                           Text="{Binding TemperaturaTekst, StringFormat='Temperatura: {0}'}"
+                           Style="{StaticResource EtykietaPomocnicza}" />
+                    <Label Grid.Row="1"
+                           Text="{Binding Pm10Tekst, StringFormat='PM10: {0} µg/m³'}"
+                           Style="{StaticResource EtykietaPomocnicza}" />
+                    <Label Grid.Row="1"
+                           Grid.Column="1"
+                           Text="{Binding WiatrTekst}"
+                           Style="{StaticResource EtykietaPomocnicza}" />
+                    <Label Grid.Row="2"
+                           Text="{Binding Pm25Tekst, StringFormat='PM2.5: {0} µg/m³'}"
+                           Style="{StaticResource EtykietaPomocnicza}" />
+                    <Label Grid.Row="2"
+                           Grid.Column="1"
+                           Text="{Binding UvTekst, StringFormat='Indeks UV: {0}'}"
+                           Style="{StaticResource EtykietaPomocnicza}" />
+                </Grid>
+                <Label Text="Dotknij pinezki na mapie, aby zobaczyć szczegóły."
+                       Style="{StaticResource EtykietaPomocnicza}" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

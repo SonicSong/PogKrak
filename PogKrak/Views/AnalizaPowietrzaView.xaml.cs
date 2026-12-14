@@ -30,4 +30,3 @@ public partial class AnalizaPowietrzaView : ContentView
         rada.Text = wynik.Rada;
     }
 }
-}

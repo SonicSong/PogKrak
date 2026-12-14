@@ -11,6 +11,7 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
+            .UseMauiMaps()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -21,6 +22,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<PogodaSerwis>();
         builder.Services.AddSingleton<GlownaViewModel>();
         builder.Services.AddSingleton<MainPage>();
+        builder.Services.AddSingleton<KrakowMapService>();
+        builder.Services.AddSingleton<Views.MapaPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

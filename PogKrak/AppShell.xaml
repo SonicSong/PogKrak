@@ -3,12 +3,19 @@
     x:Class="PogKrak.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:PogKrak"
     Title="PogKrak">
 
-    <ShellContent
-        Title="Pogoda i powietrze"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+        <ShellContent
+            x:Name="StronaGlownaTab"
+            Title="Strona Główna"
+            Icon="home_svgrepo_com.svg"
+            Route="MainPage" />
+        <ShellContent
+            x:Name="MapaTab"
+            Title="Mapa"
+            Icon="map_svgrepo_com.svg"
+            Route="MapaPage" />
+    </TabBar>
 
 </Shell>

@@ -25,4 +25,9 @@ public sealed class KrakowMapService
 
         return map;
     }
+
+    public void UpdateMarker(Pin pin, string details)
+    {
+        pin.Address = details;
+    }
 }
