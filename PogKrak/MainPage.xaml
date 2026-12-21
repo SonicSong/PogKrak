@@ -2,16 +2,20 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:PogKrak.Models"
+             xmlns:views="clr-namespace:PogKrak.Views"
              xmlns:vm="clr-namespace:PogKrak.ViewModels"
              x:Class="PogKrak.MainPage"
              x:DataType="vm:GlownaViewModel"
+             Shell.NavBarIsVisible="False"
              Title="Pogoda i powietrze">
 
-    <!-- Układ strony wg rozdziału 2 pigułki: Auto (pasek stanu/błędu), * (przewijana treść), Auto (przycisk) -->
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-        <!-- Wiersz 0: wskaźnik pobierania (IsBusy) oraz komunikat o błędzie -->
-        <VerticalStackLayout Grid.Row="0" Padding="16,8,16,0" Spacing="8">
+        <!-- Wiersz 0: wspólny pasek górny z kafelkami ulubionych dzielnic oraz przyciskiem 3 kresek -->
+        <views:PasekDzielnicView Grid.Row="0" />
+
+        <!-- Wiersz 1: wskaźnik pobierania (IsBusy) oraz komunikat o błędzie -->
+        <VerticalStackLayout Grid.Row="1" Padding="16,8,16,0" Spacing="8">
             <HorizontalStackLayout Spacing="10"
                                    HorizontalOptions="Center"
                                    IsVisible="{Binding IsBusy}">
@@ -19,7 +23,7 @@
                                    IsVisible="{Binding IsBusy}"
                                    HeightRequest="22"
                                    WidthRequest="22" />
-                <Label Text="Pobieranie danych z Open-Meteo…"
+                <Label Text="Pobieranie danych dla wybranego obszaru…"
                        VerticalOptions="Center"
                        Style="{StaticResource EtykietaPomocnicza}" />
             </HorizontalStackLayout>
@@ -33,11 +37,11 @@
             </Border>
         </VerticalStackLayout>
 
-        <!-- Wiersz 1 (*): RefreshView + CollectionView (bez zagnieżdżania w ScrollView - rozdział 6 pigułki) -->
-        <RefreshView Grid.Row="1"
+        <!-- Wiersz 2 (*): RefreshView + CollectionView z nagłówkiem (pogoda, powietrze, przełącznik Lista/Wykres, wykres) -->
+        <RefreshView Grid.Row="2"
                      IsRefreshing="{Binding IsRefreshing}"
                      Command="{Binding OdswiezGestemCommand}">
-            <CollectionView ItemsSource="{Binding PrognozaGodzinowa}"
+            <CollectionView ItemsSource="{Binding PrognozaListaWidoczna}"
                             SelectionMode="None">
 
                 <CollectionView.Header>
@@ -45,7 +49,7 @@
                                          Padding="16,12,16,10"
                                          Spacing="14">
 
-                        <!-- Karta główna: aktualna pogoda w Krakowie (Open-Meteo Forecast) -->
+                        <!-- Karta główna: aktualna pogoda w wybranej dzielnicy Krakowa -->
                         <Border Style="{StaticResource KartaHero}">
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="{Binding MiastoTekst}"
@@ -204,16 +208,97 @@
 
                         </Grid>
 
-                        <!-- Nagłówek listy godzinowej -->
-                        <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-                            <Label Grid.Column="0"
-                                   Text="Prognoza godzinowa (dziś)"
-                                   Style="{StaticResource NaglowekSekcji}" />
-                            <Label Grid.Column="1"
-                                   Text="Pociągnij, aby odświeżyć"
-                                   VerticalOptions="Center"
-                                   Style="{StaticResource EtykietaPomocnicza}" />
+                        <!-- Nagłówek prognozy godzinowej z przełącznikiem Lista / Wykres -->
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="10"
+                              Margin="0,4,0,0">
+                            <VerticalStackLayout Grid.Column="0"
+                                                 Spacing="1"
+                                                 VerticalOptions="Center">
+                                <Label Text="Prognoza godzinowa (dziś)"
+                                       Style="{StaticResource NaglowekSekcji}" />
+                                <Label Text="Pociągnij w dół, aby odświeżyć"
+                                       Style="{StaticResource EtykietaPomocnicza}" />
+                            </VerticalStackLayout>
+
+                            <!-- Przełącznik Lista / Wykres -->
+                            <Border Grid.Column="1"
+                                    StrokeShape="RoundRectangle 12"
+                                    StrokeThickness="1"
+                                    Padding="3"
+                                    VerticalOptions="Center"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource TloKarty}, Dark={StaticResource TloKartyCiemne}}"
+                                    Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}">
+                                <HorizontalStackLayout Spacing="2">
+
+                                    <Border StrokeShape="RoundRectangle 9"
+                                            StrokeThickness="0"
+                                            Padding="12,6"
+                                            BackgroundColor="Transparent">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border"
+                                                         Binding="{Binding CzyWidokListy}"
+                                                         Value="True">
+                                                <Setter Property="BackgroundColor"
+                                                        Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding PokazListeGodzinCommand}" />
+                                        </Border.GestureRecognizers>
+
+                                        <Label Text="Lista"
+                                               FontFamily="OpenSansSemibold"
+                                               FontSize="12.5"
+                                               TextColor="{AppThemeBinding Light={StaticResource TekstPomocniczy}, Dark={StaticResource TekstPomocniczyCiemny}}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label"
+                                                             Binding="{Binding CzyWidokListy}"
+                                                             Value="True">
+                                                    <Setter Property="TextColor"
+                                                            Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+
+                                    <Border StrokeShape="RoundRectangle 9"
+                                            StrokeThickness="0"
+                                            Padding="12,6"
+                                            BackgroundColor="Transparent">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border"
+                                                         Binding="{Binding CzyWidokWykresu}"
+                                                         Value="True">
+                                                <Setter Property="BackgroundColor"
+                                                        Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding PokazWykresGodzinCommand}" />
+                                        </Border.GestureRecognizers>
+
+                                        <Label Text="Wykres"
+                                               FontFamily="OpenSansSemibold"
+                                               FontSize="12.5"
+                                               TextColor="{AppThemeBinding Light={StaticResource TekstPomocniczy}, Dark={StaticResource TekstPomocniczyCiemny}}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label"
+                                                             Binding="{Binding CzyWidokWykresu}"
+                                                             Value="True">
+                                                    <Setter Property="TextColor"
+                                                            Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+
+                                </HorizontalStackLayout>
+                            </Border>
                         </Grid>
+
+                        <!-- Widok wykresu godzinowego (widoczny po przełączeniu na „Wykres”) -->
+                        <views:WykresGodzinowyView IsVisible="{Binding CzyWidokWykresu}" />
 
                     </VerticalStackLayout>
                 </CollectionView.Header>
@@ -251,18 +336,22 @@
                 </CollectionView.ItemTemplate>
 
                 <CollectionView.EmptyView>
-                    <VerticalStackLayout Padding="24" Spacing="6">
-                        <Label Text="Brak załadowanej prognozy godzinowej."
-                               HorizontalTextAlignment="Center"
-                               Style="{StaticResource EtykietaPomocnicza}" />
-                    </VerticalStackLayout>
+                    <ContentView>
+                        <VerticalStackLayout Padding="24"
+                                             Spacing="6"
+                                             IsVisible="{Binding PokazPustyKomunikatListy}">
+                            <Label Text="Brak załadowanej prognozy godzinowej."
+                                   HorizontalTextAlignment="Center"
+                                   Style="{StaticResource EtykietaPomocnicza}" />
+                        </VerticalStackLayout>
+                    </ContentView>
                 </CollectionView.EmptyView>
 
             </CollectionView>
         </RefreshView>
 
-        <!-- Wiersz 2 (Auto): przycisk odświeżania z blokadą podczas pobierania (CanExecute = !IsBusy) -->
-        <Border Grid.Row="2"
+        <!-- Wiersz 3 (Auto): przycisk odświeżania z blokadą podczas pobierania -->
+        <Border Grid.Row="3"
                 BackgroundColor="{AppThemeBinding Light={StaticResource TloKarty}, Dark={StaticResource TloKartyCiemne}}"
                 Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}"
                 StrokeThickness="1"
@@ -273,6 +362,11 @@
                     FontSize="15"
                     HeightRequest="46" />
         </Border>
+
+        <!-- Pierwszy layer (na wierzchu): wysuwany z prawego boku panel wyboru dzielnic i ulubionych -->
+        <views:PanelDzielnicView Grid.Row="0"
+                                 Grid.RowSpan="4"
+                                 ZIndex="50" />
 
     </Grid>
 

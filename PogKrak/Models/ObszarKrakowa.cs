@@ -60,4 +60,39 @@ public static class KatalogDzielnicKrakowa
         _ => Wszystkie.FirstOrDefault(dzielnica => dzielnica.Obszar == obszar)?.Nazwa
              ?? throw new ArgumentOutOfRangeException(nameof(obszar), obszar, "Nieznany obszar Krakowa.")
     };
+
+    public static string KrotkaNazwaObszaru(ObszarKrakowa obszar) => obszar switch
+    {
+        ObszarKrakowa.CalyKrakow => "Cały Kraków",
+        ObszarKrakowa.StareMiasto => "I Stare M.",
+        ObszarKrakowa.Grzegorzki => "II Grzegórzki",
+        ObszarKrakowa.PradnikCzerwony => "III Prądnik Cz.",
+        ObszarKrakowa.PradnikBialy => "IV Prądnik B.",
+        ObszarKrakowa.Krowodrza => "V Krowodrza",
+        ObszarKrakowa.Bronowice => "VI Bronowice",
+        ObszarKrakowa.Zwierzyniec => "VII Zwierzyniec",
+        ObszarKrakowa.Debniki => "VIII Dębniki",
+        ObszarKrakowa.LagiewnikiBorekFalecki => "IX Łagiewniki",
+        ObszarKrakowa.Swoszowice => "X Swoszowice",
+        ObszarKrakowa.PodgorzeDuchackie => "XI Podgórze D.",
+        ObszarKrakowa.BiezanowProkocim => "XII Bieżanów",
+        ObszarKrakowa.Podgorze => "XIII Podgórze",
+        ObszarKrakowa.Czyzyny => "XIV Czyżyny",
+        ObszarKrakowa.Mistrzejowice => "XV Mistrzejowice",
+        ObszarKrakowa.Bienczyce => "XVI Bieńczyce",
+        ObszarKrakowa.WzgorzaKrzeslawickie => "XVII Wzgórza K.",
+        ObszarKrakowa.NowaHuta => "XVIII Nowa Huta",
+        _ => NazwaObszaru(obszar)
+    };
+
+    public static (double Szerokosc, double Dlugosc) WspolrzedneObszaru(ObszarKrakowa obszar)
+    {
+        if (obszar == ObszarKrakowa.CalyKrakow)
+            return (50.0647, 19.9450);
+
+        var dzielnica = Wszystkie.FirstOrDefault(d => d.Obszar == obszar)
+            ?? throw new ArgumentOutOfRangeException(nameof(obszar), obszar, "Nieznany obszar Krakowa.");
+
+        return (dzielnica.Szerokosc, dzielnica.Dlugosc);
+    }
 }

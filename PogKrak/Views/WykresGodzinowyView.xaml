@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PogKrak.ViewModels"
+             x:Class="PogKrak.Views.WykresGodzinowyView"
+             x:DataType="vm:GlownaViewModel">
+
+    <Border Style="{StaticResource Karta}">
+        <VerticalStackLayout Spacing="10">
+
+            <!-- Pasek wyboru wielkości na wykresie (Temperatura / Wiatr) -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Label Grid.Column="0"
+                       Text="{Binding PodsumowanieWykresuTekst}"
+                       VerticalOptions="Center"
+                       Style="{StaticResource EtykietaPomocnicza}" />
+
+                <Border Grid.Column="1"
+                        StrokeShape="RoundRectangle 10"
+                        StrokeThickness="1"
+                        Padding="2"
+                        VerticalOptions="Center"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource TloStrony}, Dark={StaticResource TloStronyCiemne}}"
+                        Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}">
+                    <HorizontalStackLayout Spacing="2">
+                        <Border StrokeShape="RoundRectangle 8"
+                                StrokeThickness="0"
+                                Padding="9,5"
+                                BackgroundColor="Transparent">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding CzyWykresTemperatury}"
+                                             Value="True">
+                                    <Setter Property="BackgroundColor"
+                                            Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding UstawWykresTemperaturyCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="°C"
+                                   FontFamily="OpenSansSemibold"
+                                   FontSize="11.5"
+                                   TextColor="{AppThemeBinding Light={StaticResource TekstPomocniczy}, Dark={StaticResource TekstPomocniczyCiemny}}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label"
+                                                 Binding="{Binding CzyWykresTemperatury}"
+                                                 Value="True">
+                                        <Setter Property="TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+
+                        <Border StrokeShape="RoundRectangle 8"
+                                StrokeThickness="0"
+                                Padding="9,5"
+                                BackgroundColor="Transparent">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding CzyWykresWiatru}"
+                                             Value="True">
+                                    <Setter Property="BackgroundColor"
+                                            Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding UstawWykresWiatruCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="Wiatr"
+                                   FontFamily="OpenSansSemibold"
+                                   FontSize="11.5"
+                                   TextColor="{AppThemeBinding Light={StaticResource TekstPomocniczy}, Dark={StaticResource TekstPomocniczyCiemny}}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label"
+                                                 Binding="{Binding CzyWykresWiatru}"
+                                                 Value="True">
+                                        <Setter Property="TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Płótno wykresu 24h (obsługuje dotknięcie i przesunięcie palcem po godzinach) -->
+            <GraphicsView x:Name="WykresCanvas"
+                          HeightRequest="215"
+                          HorizontalOptions="Fill"
+                          StartInteraction="OnWykresInteraction"
+                          DragInteraction="OnWykresInteraction" />
+
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

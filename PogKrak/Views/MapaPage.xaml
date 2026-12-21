@@ -1,50 +1,76 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:PogKrak.Views"
              xmlns:vm="clr-namespace:PogKrak.ViewModels"
              x:Class="PogKrak.Views.MapaPage"
              x:DataType="vm:GlownaViewModel"
+             Shell.NavBarIsVisible="False"
              Title="Mapa">
 
-    <Grid>
-        <Grid x:Name="MapaHost" />
+    <Grid RowDefinitions="Auto,*">
 
-        <Border Margin="16"
-                Padding="16"
-                VerticalOptions="End"
-                BackgroundColor="{AppThemeBinding Light={StaticResource TloKarty}, Dark={StaticResource TloKartyCiemne}}"
-                Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}"
-                StrokeThickness="1">
-            <VerticalStackLayout Spacing="8">
-                <Label Text="Kraków · aktualne warunki"
-                       Style="{StaticResource NaglowekSekcji}" />
-                <Grid ColumnDefinitions="*,*"
-                      RowDefinitions="Auto,Auto,Auto"
-                      ColumnSpacing="12"
-                      RowSpacing="6">
-                    <Label Text="{Binding IndeksTekst, StringFormat='Indeks EAQI: {0}'}"
+        <!-- Wiersz 0: wspólny pasek górny z kafelkami ulubionych dzielnic oraz przyciskiem 3 kresek -->
+        <views:PasekDzielnicView Grid.Row="0" />
+
+        <!-- Wiersz 1 (*): mapa wybranej dzielnicy + dolna karta INFO -->
+        <Grid Grid.Row="1">
+            <Grid x:Name="MapaHost" />
+
+            <Border Margin="16"
+                    Padding="16"
+                    VerticalOptions="End"
+                    StrokeShape="RoundRectangle 16"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource TloKarty}, Dark={StaticResource TloKartyCiemne}}"
+                    Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}"
+                    StrokeThickness="1">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0"
+                               Text="{Binding NaglowekMapyTekst}"
+                               Style="{StaticResource NaglowekSekcji}" />
+                        <ActivityIndicator Grid.Column="1"
+                                           IsRunning="{Binding IsBusy}"
+                                           IsVisible="{Binding IsBusy}"
+                                           WidthRequest="18"
+                                           HeightRequest="18" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*"
+                          RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="12"
+                          RowSpacing="6">
+                        <Label Text="{Binding IndeksTekst, StringFormat='Indeks EAQI: {0}'}"
+                               Style="{StaticResource EtykietaPomocnicza}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding TemperaturaTekst, StringFormat='Temperatura: {0}'}"
+                               Style="{StaticResource EtykietaPomocnicza}" />
+                        <Label Grid.Row="1"
+                               Text="{Binding Pm10Tekst, StringFormat='PM10: {0} µg/m³'}"
+                               Style="{StaticResource EtykietaPomocnicza}" />
+                        <Label Grid.Row="1"
+                               Grid.Column="1"
+                               Text="{Binding WiatrTekst}"
+                               Style="{StaticResource EtykietaPomocnicza}" />
+                        <Label Grid.Row="2"
+                               Text="{Binding Pm25Tekst, StringFormat='PM2.5: {0} µg/m³'}"
+                               Style="{StaticResource EtykietaPomocnicza}" />
+                        <Label Grid.Row="2"
+                               Grid.Column="1"
+                               Text="{Binding UvTekst, StringFormat='Indeks UV: {0}'}"
+                               Style="{StaticResource EtykietaPomocnicza}" />
+                    </Grid>
+
+                    <Label Text="Dotknij pinezki na mapie, aby zobaczyć szczegóły wybranego obszaru."
                            Style="{StaticResource EtykietaPomocnicza}" />
-                    <Label Grid.Column="1"
-                           Text="{Binding TemperaturaTekst, StringFormat='Temperatura: {0}'}"
-                           Style="{StaticResource EtykietaPomocnicza}" />
-                    <Label Grid.Row="1"
-                           Text="{Binding Pm10Tekst, StringFormat='PM10: {0} µg/m³'}"
-                           Style="{StaticResource EtykietaPomocnicza}" />
-                    <Label Grid.Row="1"
-                           Grid.Column="1"
-                           Text="{Binding WiatrTekst}"
-                           Style="{StaticResource EtykietaPomocnicza}" />
-                    <Label Grid.Row="2"
-                           Text="{Binding Pm25Tekst, StringFormat='PM2.5: {0} µg/m³'}"
-                           Style="{StaticResource EtykietaPomocnicza}" />
-                    <Label Grid.Row="2"
-                           Grid.Column="1"
-                           Text="{Binding UvTekst, StringFormat='Indeks UV: {0}'}"
-                           Style="{StaticResource EtykietaPomocnicza}" />
-                </Grid>
-                <Label Text="Dotknij pinezki na mapie, aby zobaczyć szczegóły."
-                       Style="{StaticResource EtykietaPomocnicza}" />
-            </VerticalStackLayout>
-        </Border>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- Pierwszy layer (na wierzchu): wysuwany z prawego boku panel wyboru dzielnic i ulubionych -->
+        <views:PanelDzielnicView Grid.Row="0"
+                                 Grid.RowSpan="2"
+                                 ZIndex="50" />
+
     </Grid>
 </ContentPage>

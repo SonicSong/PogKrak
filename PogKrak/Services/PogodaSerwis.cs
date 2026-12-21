@@ -12,12 +12,16 @@ public class PogodaSerwis
         Timeout = TimeSpan.FromSeconds(10),
     };
 
-    public Task<OdpowiedzPogoda?> PobierzAsync(double szerokosc = 50.06, double dlugosc = 19.94)
+    public Task<OdpowiedzPogoda?> PobierzAsync(
+        double szerokosc = 50.06,
+        double dlugosc = 19.94,
+        CancellationToken cancellationToken = default)
     {
         string lat = szerokosc.ToString(CultureInfo.InvariantCulture);
         string lon = dlugosc.ToString(CultureInfo.InvariantCulture);
 
         return _http.GetFromJsonAsync<OdpowiedzPogoda>(
-            $"v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,wind_speed_10m&hourly=temperature_2m,wind_speed_10m&forecast_days=1&timezone=Europe/Warsaw");
+            $"v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,wind_speed_10m&hourly=temperature_2m,wind_speed_10m&forecast_days=1&timezone=Europe/Warsaw",
+            cancellationToken);
     }
 }

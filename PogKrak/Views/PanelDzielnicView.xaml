@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PogKrak.ViewModels"
+             x:Class="PogKrak.Views.PanelDzielnicView"
+             x:DataType="vm:GlownaViewModel"
+             IsVisible="False">
+
+    <Grid>
+        <!-- Przyciemnione tło za wysuwanym panelem (dotknięcie zamyka listę) -->
+        <BoxView x:Name="TloPrzyciemnienia"
+                 Color="#66000000"
+                 Opacity="0">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding ZamknijMenuDzielnicCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <!-- Wysuwany od prawego boku panel ze wszystkimi dzielnicami i gwiazdkami ulubionych -->
+        <Border x:Name="KartaPanelu"
+                WidthRequest="305"
+                HorizontalOptions="End"
+                VerticalOptions="Fill"
+                TranslationX="320"
+                StrokeShape="RoundRectangle 18"
+                StrokeThickness="1"
+                BackgroundColor="{AppThemeBinding Light={StaticResource TloKarty}, Dark={StaticResource TloKartyCiemne}}"
+                Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}"
+                Padding="0">
+
+            <Grid RowDefinitions="Auto,Auto,*">
+
+                <!-- Nagłówek panelu: wybrana dzielnica + przycisk gwiazdki ulubionych + zamknięcie -->
+                <Border Grid.Row="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource TloStrony}, Dark={StaticResource TloStronyCiemne}}"
+                        Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 18"
+                        Margin="8,8,8,4"
+                        Padding="14,12">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Wybrana dzielnica"
+                                       Style="{StaticResource EtykietaPomocnicza}" />
+                                <Label Text="{Binding AktywnaDzielnica.PelnaNazwa}"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="16"
+                                       TextColor="{AppThemeBinding Light={StaticResource TekstGlowny}, Dark={StaticResource TekstGlownyCiemny}}" />
+                            </VerticalStackLayout>
+
+                            <Border Grid.Column="1"
+                                    WidthRequest="34"
+                                    HeightRequest="34"
+                                    StrokeShape="RoundRectangle 10"
+                                    StrokeThickness="1"
+                                    VerticalOptions="Start"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource TloKarty}, Dark={StaticResource TloKartyCiemne}}"
+                                    Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ZamknijMenuDzielnicCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="✕"
+                                       FontSize="15"
+                                       FontFamily="OpenSansSemibold"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TekstGlowny}, Dark={StaticResource TekstGlownyCiemny}}" />
+                            </Border>
+                        </Grid>
+
+                        <!-- Przycisk dodania/usunięcia aktualnie wybranej dzielnicy z ulubionych -->
+                        <Border StrokeShape="RoundRectangle 10"
+                                StrokeThickness="1"
+                                Padding="12,9"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource TloKarty}, Dark={StaticResource TloKartyCiemne}}"
+                                Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border"
+                                             Binding="{Binding AktywnaDzielnica.CzyUlubiona}"
+                                             Value="True">
+                                    <Setter Property="BackgroundColor" Value="#FEF3C7" />
+                                    <Setter Property="Stroke" Value="#F59E0B" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding PrzelaczUlubionaCommand}" />
+                            </Border.GestureRecognizers>
+
+                            <Label Text="{Binding AktywnaDzielnica.TekstUlubionePrzycisk}"
+                                   FontFamily="OpenSansSemibold"
+                                   FontSize="13"
+                                   HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource TekstGlowny}, Dark={StaticResource TekstGlownyCiemny}}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label"
+                                                 Binding="{Binding AktywnaDzielnica.CzyUlubiona}"
+                                                 Value="True">
+                                        <Setter Property="TextColor" Value="#B45309" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Opis listy dzielnic -->
+                <Grid Grid.Row="1"
+                      ColumnDefinitions="*,Auto"
+                      Padding="14,6,14,6">
+                    <Label Grid.Column="0"
+                           Text="Wszystkie dzielnice Krakowa"
+                           FontFamily="OpenSansSemibold"
+                           FontSize="12.5"
+                           TextColor="{AppThemeBinding Light={StaticResource TekstPomocniczy}, Dark={StaticResource TekstPomocniczyCiemny}}" />
+                    <Label Grid.Column="1"
+                           Text="★ kafelek u góry"
+                           FontSize="11.5"
+                           TextColor="#D97706" />
+                </Grid>
+
+                <!-- Przewijana lista wszystkich 18 dzielnic + Cały Kraków -->
+                <ScrollView Grid.Row="2">
+                    <VerticalStackLayout Padding="8,2,8,18"
+                                         Spacing="6"
+                                         BindableLayout.ItemsSource="{Binding WszystkieDzielnice}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PozycjaDzielnicyViewModel">
+                                <Border Padding="12,9"
+                                        StrokeShape="RoundRectangle 12"
+                                        StrokeThickness="1"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource TloStrony}, Dark={StaticResource TloStronyCiemne}}"
+                                        Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border"
+                                                     Binding="{Binding CzyWybrana}"
+                                                     Value="True">
+                                            <Setter Property="BackgroundColor"
+                                                    Value="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource HeroTloCiemne}}" />
+                                            <Setter Property="Stroke"
+                                                    Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <!-- Kliknięcie dzielnicy ładuje dane wyłącznie dla niej -->
+                                        <VerticalStackLayout Grid.Column="0"
+                                                             Spacing="2"
+                                                             VerticalOptions="Center">
+                                            <VerticalStackLayout.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding WybierzZListyCommand}" />
+                                            </VerticalStackLayout.GestureRecognizers>
+
+                                            <Label Text="{Binding PelnaNazwa}"
+                                                   FontFamily="OpenSansSemibold"
+                                                   FontSize="13.5"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TekstGlowny}, Dark={StaticResource TekstGlownyCiemny}}" />
+                                            <Label Text="{Binding Podpis}"
+                                                   FontSize="11"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TekstPomocniczy}, Dark={StaticResource TekstPomocniczyCiemny}}" />
+                                        </VerticalStackLayout>
+
+                                        <!-- Przycisk gwiazdki dodający/usuwający skrótowy kafelek ulubionych na pasku górnym -->
+                                        <Border Grid.Column="1"
+                                                WidthRequest="40"
+                                                HeightRequest="38"
+                                                StrokeShape="RoundRectangle 10"
+                                                StrokeThickness="1"
+                                                VerticalOptions="Center"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource TloKarty}, Dark={StaticResource TloKartyCiemne}}"
+                                                Stroke="{AppThemeBinding Light={StaticResource RamkaKarty}, Dark={StaticResource RamkaKartyCiemna}}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border"
+                                                             Binding="{Binding CzyUlubiona}"
+                                                             Value="True">
+                                                    <Setter Property="BackgroundColor" Value="#FEF3C7" />
+                                                    <Setter Property="Stroke" Value="#F59E0B" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding PrzelaczUlubionaCommand}" />
+                                            </Border.GestureRecognizers>
+
+                                            <Label Text="{Binding SymbolGwiazdki}"
+                                                   FontSize="20"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center"
+                                                   TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label"
+                                                                 Binding="{Binding CzyUlubiona}"
+                                                                 Value="True">
+                                                        <Setter Property="TextColor" Value="#D97706" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+            </Grid>
+        </Border>
+    </Grid>
+</ContentView>
